@@ -3,10 +3,10 @@
 **Estudante:** Lucas Gabriel Correia Gonçalves
 
 ## Objetivo
-Criar a estrutura inicial de uma API REST para gerenciamento de chamados de suporte utilizando Python, Flask e `uv` para gerenciamento de ambiente e dependências.
+API REST para gerenciamento de chamados de suporte utilizando Python, Flask e `uv`, com armazenamento em memória para cadastro, listagem e consulta de chamados por identificador.
 
 ## Instalação das Dependências
-Certifique-se de ter o `uv` instalado e execute o comando abaixo na raiz do projeto para recriar o ambiente conforme o `uv.lock`:
+Certifique-se de ter o `uv` instalado e execute na raiz do projeto:
 
 ```bash
 uv sync --locked
@@ -24,19 +24,38 @@ uv run flask --app app run --host=0.0.0.0 --port=5000
 uv run flask --app app run --port=5000
 ```
 
-## Acesso à Rota Inicial e Resposta Esperada
-Com a aplicação em execução, faça uma requisição `GET` para a rota `/` pelo navegador em `http://localhost:5000/` ou pelo terminal:
+## Endpoints Disponíveis
+
+| Método | Rota | Descrição | Status de Retorno |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/` | Verifica o funcionamento da API | `200 OK` |
+| `POST` | `/chamados` | Cadastra um novo chamado | `201 Created` |
+| `GET` | `/chamados` | Lista todos os chamados cadastrados | `200 OK` |
+| `GET` | `/chamados/{id}` | Consulta um chamado pelo identificador | `200 OK` / `404 Not Found` |
+
+## Exemplo de Cadastro de Chamado
+
+Com a aplicação em execução, envie uma requisição `POST` para `/chamados`:
 
 ```bash
-curl -i http://localhost:5000/
+curl -i -X POST http://localhost:5000/chamados \
+  -H "Content-Type: application/json" \
+  -d '{
+    "titulo": "Impressora sem conexão",
+    "descricao": "A impressora do laboratório não aparece na rede.",
+    "solicitante": "Ana",
+    "prioridade": "media"
+  }'
 ```
 
-**Resposta esperada:**
-- **Status HTTP:** `200 OK`
-- **Cabeçalho:** `Content-Type: application/json`
-- **Corpo (JSON):**
+**Resposta esperada (`201 Created`):**
 ```json
 {
-  "mensagem": "API de chamados em funcionamento"
+  "id": 1,
+  "titulo": "Impressora sem conexão",
+  "descricao": "A impressora do laboratório não aparece na rede.",
+  "solicitante": "Ana",
+  "prioridade": "media",
+  "status": "aberto"
 }
 ```
